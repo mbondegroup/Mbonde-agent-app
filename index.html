@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mtaji & Wakala" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Ctext x='50' y='63' font-size='44' font-family='Arial,sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EMW%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Ctext x='50' y='63' font-size='44' font-family='Arial,sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EMW%3C/text%3E%3C/svg%3E" />
+  <title>Mbonde mobile agent floats control (Online DB)</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 1150px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; font-size: 0.82rem; opacity: 0.9; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .session-pill {
+      background: rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255,255,255,0.15);
+      padding: 5px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    .container { max-width: 1150px; margin: 20px auto; padding: 0 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.12); }
+
+    input.input-yas {
+      border-color: #eab308;
+      background-color: #fefce8;
+    }
+    input.input-yas:focus {
+      border-color: #ca8a04;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(234,179,8,0.22);
+    }
+
+    input.input-airtel {
+      border-color: #ef4444;
+      background-color: #fef2f2;
+    }
+    input.input-airtel:focus {
+      border-color: #dc2626;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.2);
+    }
+
+    input.input-voda {
+      border-color: #e11d48;
+      background-color: #fff1f2;
+    }
+    input.input-voda:focus {
+      border-color: #be123c;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(225,29,72,0.2);
+    }
+
+    input.input-halotel {
+      border-color: #f97316;
+      background-color: #fff7ed;
+    }
+    input.input-halotel:focus {
+      border-color: #ea580c;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(249,115,22,0.22);
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 6px 10px; font-size: 0.78rem; }
+    .btn-danger { background: #fee2e2; color: var(--danger); padding: 6px 10px; font-size: 0.78rem; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    .kpi-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      border-left: 5px solid var(--primary);
+    }
+    .kpi-box.green { border-left-color: var(--success); }
+    .kpi-box.red { border-left-color: var(--danger); }
+    .kpi-box.amber { border-left-color: var(--warning); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-value { font-size: 1.28rem; font-weight: 800; margin: 6px 0 3px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-up { background: #dcfce7; color: var(--success); }
+    .badge-down { background: #fee2e2; color: var(--danger); }
+    .badge-flat { background: #e2e8f0; color: #475569; }
+    .badge-warn { background: #fef3c7; color: #b45309; }
+
+    .provider-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .tag-yas { background: #fef08a; color: #854d0e; border: 1px solid #facc15; }
+    .tag-airtel { background: #fee2e2; color: #b91c1c; border: 1px solid #ef4444; }
+    .tag-voda { background: #ffe4e6; color: #9f1239; border: 1px solid #f43f5e; }
+    .tag-halotel { background: #ffedd5; color: #9a3412; border: 1px solid #f97316; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .text-right { text-align: right; }
+
+    .debt-row {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr 1.5fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .summary-strip {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .login-box {
+      max-width: 440px;
+      margin: 28px auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+    .rollback-banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 12px 15px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .staff-bar {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 10px 15px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .readonly-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 170px;
+      padding: 16px 8px 4px;
+      border-bottom: 2px solid var(--border);
+      overflow-x: auto;
+    }
+    .bar-col {
+      flex: 1;
+      min-width: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar {
+      width: 34px;
+      background: linear-gradient(180deg, var(--primary), #14b8a6);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.3s;
+    }
+    .bar-val { font-size: 0.7rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .bar-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 6px; text-align: center; }
+
+    @media (max-width: 650px) {
+      .debt-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Mfumo wa Mtaji & Wakala (v2.3)</h1>
+      <p>Usimamizi wa Matawi, Wafanyakazi, Floats, Madeni na Faida/Hasara • <span id="dbSyncStatus">Inaunganisha DB...</span></p>
+    </div>
+
+    <div id="headerAuthArea" class="header-actions" style="display:none;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="refreshFromCloud(true)">Vuta Data Mpya</button>
+      <span id="headerUserBadge" class="session-pill"></span>
+      <div id="roleTabs" class="tabs"></div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="logoutUser()">Toka (Logout)</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div id="authGateSection" style="display:none;">
+    <div id="ownerSetupBox" class="login-box" style="display:none;">
+      <h2 style="margin:0 0 6px; color:var(--primary-dark); font-size:1.2rem;">Usajili wa Mmiliki (Mara ya Kwanza)</h2>
+      <p style="margin:0 0 16px; font-size:0.84rem; color:var(--muted);">
+        Mfumo huu hauna akaunti ya Mmiliki bado. Sajili akaunti yako mara moja; <strong>Namba yako ya Simu ndiyo itakuwa Username yako</strong>.
+      </p>
+      <div style="margin-bottom:12px;">
+        <label>Jina Kamili la Mmiliki</label>
+        <input type="text" id="setupOwnerName" placeholder="Mfano: Salim Juma" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Namba ya Simu (Username ya Mmiliki) *</label>
+        <input type="tel" id="setupOwnerPhone" placeholder="Mfano: 0712345678" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Nywila / Password ya Mmiliki *</label>
+        <input type="password" id="setupOwnerPass" placeholder="Weka password (angalau herufi/namba 4)" onkeyup="if(event.key==='Enter') registerOwnerAccount()" />
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="registerOwnerAccount()">
+        Sajili Akaunti ya Mmiliki & Ingia
+      </button>
+    </div>
+
+    <div id="mainLoginBox" class="login-box" style="display:none;">
+      <h2 style="margin:0 0 6px; color:var(--primary-dark); font-size:1.2rem;">Ingia Kwenye Dashboard ya Mfumo</h2>
+      <p style="margin:0 0 16px; font-size:0.84rem; color:var(--muted);">
+        Weka <strong>Username</strong> na <strong>Password</strong> yako ili kuendelea.
+      </p>
+      <div style="margin-bottom:12px;">
+        <label>Username (Namba ya Simu kwa Mmiliki / Username ya Mfanyakazi)</label>
+        <input type="text" id="gateUsername" placeholder="Mfano: 0712345678 au juma1" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Nywila (Password)</label>
+        <input type="password" id="gatePassword" placeholder="Weka password yako" onkeyup="if(event.key==='Enter') loginToSystem()" />
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="loginToSystem()">
+        Ingia Kwenye Mfumo
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 1. MODI YA MFANYAKAZI ==================== -->
+  <div id="view-staff" class="view">
+    <div id="staffWorkspace" style="display:none;">
+      <div class="staff-bar">
+        <div>
+          <strong>Karibu, <span id="loggedStaffFullName"></span></strong> |
+          Tawi: <span class="badge badge-up" id="loggedStaffBranch"></span> |
+          Username: <code id="loggedStaffUsername"></code>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('comparison')">Ulinganifu wa Mtaji</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="togglePasswordBox()">Badili Password</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="logoutUser()">Toka</button>
+        </div>
+      </div>
+
+      <div id="rollbackNoticeBox" class="rollback-banner" style="display:none;">
+        <div>
+          <strong>⚠️ MAREKEBISHO (ROLLBACK):</strong> Mmiliki amerudisha taarifa zako za
+          <span id="rbDateShift"></span> ili uzirekebishe na kuzituma upya.
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="cancelEditMode()">Acha Kurekebisha</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Taarifa za Siku na Shift</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="carryForwardUnpaidDebts()">Vuta Madeni ya Wateja Ambao Hawajalipa</button>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Tarehe</label>
+            <input type="date" id="entryDate" onchange="recalculatePreview()" />
+          </div>
+          <div>
+            <label>Muda / Shift</label>
+            <select id="entryShift" onchange="recalculatePreview()">
+              <option value="Asubuhi">Asubuhi (Kufungua)</option>
+              <option value="Usiku">Usiku (Kufunga)</option>
+            </select>
+          </div>
+          <div>
+            <label>Tawi (Branch)</label>
+            <input type="text" id="entryBranchDisplay" readonly style="background:#f8fafc; font-weight:700; color:var(--primary-dark);" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Sehemu ya 1: Cash na Floats Zote (TZS)</span>
+          <span style="font-size:0.8rem; color:var(--muted);">Bonyeza Enter kwenda kiasi kinachofuata</span>
+        </div>
+        <div class="grid-3" id="accountsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Sehemu ya 2: Taarifa za Madeni (TZS)</span></div>
+        <div class="grid-2" style="margin-bottom: 16px;">
+          <div>
+            <label>Madeni Tuliyokopa (Sisi tunadaiwa na wengine)</label>
+            <input type="number" id="borrowedDebt" class="amount-step-input" value="0" min="0" oninput="recalculatePreview()" />
+          </div>
+          <div>
+            <label>Maelezo ya Deni Tulilokopa (Hiari)</label>
+            <input type="text" id="borrowedNote" placeholder="Mfano: Mkopo wa Float kwa Wakala Mkuu" />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <label style="margin:0; font-size:0.92rem; color:var(--primary-dark);">Orodha ya Wateja Waliokopa (Tunawadai)</label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addCustomerDebtRow()">+ Ongeza Mteja</button>
+        </div>
+        <div id="customerDebtsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Sehemu ya 3: Jumla ya Mtaji wa Shift Hii</span></div>
+        <div class="summary-strip">
+          <div>
+            <div class="kpi-label">Jumla ya Cash & Floats</div>
+            <div class="kpi-value" id="prevLiquid">0 TZS</div>
+          </div>
+          <div>
+            <div class="kpi-label">(+) Madeni ya Wateja</div>
+            <div class="kpi-value" style="color:var(--primary);" id="prevReceivable">0 TZS</div>
+          </div>
+          <div>
+            <div class="kpi-label">(-) Madeni Tuliyokopa</div>
+            <div class="kpi-value" style="color:var(--danger);" id="prevPayable">0 TZS</div>
+          </div>
+          <div>
+            <div class="kpi-label">MTAJI HALISI WA SHIFT HII</div>
+            <div class="kpi-value" style="color:var(--success);" id="prevNetCapital">0 TZS</div>
+            <div class="kpi-sub" id="prevDiffText">Inalinganisha...</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="saveRecord()">Tuma (Submit) Taarifa kwa Mmiliki</button>
+          <button type="button" class="btn btn-outline" onclick="clearStaffForm()">Safisha Fomu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1B. DATA ALIZOTUMA MFANYAKAZI ==================== -->
+  <div id="view-staff-history" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>Data Nilizotuma kwa Mmiliki (Kusoma Pekee)</span>
+        <span class="badge badge-flat" id="staffHistoryCountBadge">Rekodi 0</span>
+      </div>
+      <div id="staffSubmittedHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MODI YA MMILIKI ==================== -->
+  <div id="view-owner" class="view">
+    <div id="ownerDashboardContent" style="display:none;">
+      <div class="staff-bar">
+        <div>
+          <strong>Modi ya Mmiliki Imefunguka</strong> — <span id="ownerGreetingText"></span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('comparison')">Ulinganifu wa Mtaji</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleOwnerProfileBox()">Hariri Wasifu</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="togglePasswordBox()">Badili Password</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="logoutUser()">Toka</button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <label style="margin-bottom:2px;">Chagua Tawi (Branch):</label>
+            <select id="ownerBranchFilter" style="width:auto; min-width:190px;" onchange="renderOwnerDashboard()"></select>
+          </div>
+          <div>
+            <label style="margin-bottom:2px;">Chagua Tarehe:</label>
+            <input type="date" id="filterDate" style="width:auto;" onchange="renderOwnerDashboard()" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success btn-sm" onclick="copyWhatsAppReport()">Nakili Ripoti (WhatsApp)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportCSV()">Pakua Excel (CSV)</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:18px;">
+        <div class="kpi-box">
+          <div class="kpi-label">MTAJI WA MMILIKI (TAWI HILI)</div>
+          <div class="kpi-value" style="color:var(--primary-dark);" id="kpiOwnerCapital">0 TZS</div>
+          <div class="kpi-sub" id="kpiOwnerCapitalNote">Mtaji uliowekwa na mmiliki</div>
+        </div>
+        <div class="kpi-box green">
+          <div class="kpi-label">MTAJI HALISI WA SIKU / SHIFT</div>
+          <div class="kpi-value" id="kpiNetCapital">0 TZS</div>
+          <div class="kpi-sub" id="kpiShiftLabel">Shift ya mwisho</div>
+        </div>
+        <div class="kpi-box amber" id="kpiVsOwnerBox">
+          <div class="kpi-label">MT. WA SIKU VS MT. WA MMILIKI</div>
+          <div class="kpi-value" id="kpiVsOwnerCapital">0 TZS</div>
+          <div class="kpi-sub" id="kpiVsOwnerSub">Tofauti na mtaji wa mmiliki</div>
+        </div>
+        <div class="kpi-box" id="kpiProfitBox">
+          <div class="kpi-label">FAIDA / HASARA (USIKU - ASUBUHI)</div>
+          <div class="kpi-value" id="kpiDailyProfit">0 TZS</div>
+          <div class="kpi-sub" id="kpiProfitSub">Inahitaji rekodi ya Asubuhi na Usiku</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="kpi-box amber">
+          <div class="kpi-label">MADENI YA WATEJA (TUNADAI)</div>
+          <div class="kpi-value" id="kpiReceivables">0 TZS</div>
+          <div class="kpi-sub" id="kpiReceivableCount">Wateja 0</div>
+        </div>
+        <div class="kpi-box red">
+          <div class="kpi-label">MADENI TULIYOKOPA (TUNADAIWA)</div>
+          <div class="kpi-value" id="kpiPayables">0 TZS</div>
+          <div class="kpi-sub" id="kpiPayableNote">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Weka / Ongeza Mtaji wa Mmiliki Kwenye Tawi</span>
+          <span class="badge badge-up" id="capitalFormBranchBadge">Branch 1 (Kuu)</span>
+        </div>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label>Tawi (Branch)</label>
+            <select id="capBranchSelect" onchange="syncCapitalInputHint()"></select>
+          </div>
+          <div>
+            <label>Aina ya Hatua</label>
+            <select id="capModeSelect" onchange="syncCapitalInputHint()">
+              <option value="add">Ongeza Kiasi Kwenye Mtaji wa Sasa (+)</option>
+              <option value="set">Weka / Badili Jumla ya Mtaji wa Mmiliki (=)</option>
+            </select>
+          </div>
+          <div>
+            <label id="capAmountLabel">Kiasi cha Kuongeza (TZS)</label>
+            <input type="number" id="capAmountInput" min="0" placeholder="Mfano: 500000" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label>Maelezo / Sababu (Hiari)</label>
+            <input type="text" id="capNoteInput" placeholder="Mfano: Nimeongeza mtaji wa float" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" onclick="saveOwnerCapital()">Hifadhi Mtaji wa Mmiliki</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Maendeleo ya Mtaji Halisi Kila Siku (Siku 7 za Mwisho)</span>
+          <span id="chartBranchBadge" class="badge badge-flat"></span>
+        </div>
+        <div class="chart-bars" id="capitalChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Historia ya Taarifa Zilizotumwa</span></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarehe</th>
+                <th>Tawi</th>
+                <th>Shift</th>
+                <th>Mfanyakazi</th>
+                <th class="text-right">Cash + Floats</th>
+                <th class="text-right">Madeni Wateja</th>
+                <th class="text-right">Tuliyokopa</th>
+                <th class="text-right">Mtaji Halisi</th>
+                <th>Hali</th>
+                <th>Hatua</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Backup & Restore ya Data Yote (JSON)</span>
+          <span class="badge badge-flat">Hifadhi & Hamisha</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJSON()">Pakua Backup (Export JSON)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="triggerImportBackupJSON()">Pakia Backup (Import JSON)</button>
+          <input type="file" id="importBackupFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportBackupFile(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2B. MENYU YA ULINGANIFU WA MTAJI ==================== -->
+  <div id="view-comparison" class="view">
+    <div id="comparisonViewContent" style="display:none;">
+      <div class="staff-bar">
+        <div>
+          <strong>Menyu ya Ulinganifu wa Mtaji</strong> — <span id="comparisonSubtitleText">Fuatilia mwenendo wa mtaji wa tawi.</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="compBackBtn" class="btn btn-outline btn-sm" onclick="returnFromComparison()">Rudi Nyuma</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="logoutUser()">Toka</button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div id="compBranchFilterWrap">
+            <label style="margin-bottom:2px;">Chagua Tawi (Branch):</label>
+            <select id="compBranchFilter" style="width:auto; min-width:190px;" onchange="renderComparisonMenu()"></select>
+          </div>
+          <div id="compStaffBranchBadgeWrap" style="display:none;">
+            <label style="margin-bottom:2px;">Tawi Lako:</label>
+            <div style="padding:8px 12px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; font-weight:700; color:var(--primary-dark);" id="compStaffBranchLabel">-</div>
+          </div>
+          <div>
+            <label style="margin-bottom:2px;">Chagua Tarehe:</label>
+            <input type="date" id="compDateFilter" style="width:auto;" onchange="renderComparisonMenu()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>1. Ulinganifu: Mtaji wa Mmiliki vs Mtaji Halisi wa Siku</span>
+          <span id="compOwnerVsDayBadge" class="badge badge-flat"></span>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="kpi-box">
+            <div class="kpi-label">MTAJI WA MMILIKI</div>
+            <div class="kpi-value" style="color:var(--primary-dark);" id="compOwnerCapitalVal">0 TZS</div>
+            <div class="kpi-sub" id="compOwnerCapitalNote">-</div>
+          </div>
+          <div class="kpi-box green">
+            <div class="kpi-label">MTAJI HALISI WA SIKU HUSIKA</div>
+            <div class="kpi-value" id="compDayCapitalVal">0 TZS</div>
+            <div class="kpi-sub" id="compDayCapitalShift">-</div>
+          </div>
+          <div class="kpi-box amber" id="compDiffCapitalBox">
+            <div class="kpi-label">TOFAUTI (MT. WA SIKU - MT. WA MMILIKI)</div>
+            <div class="kpi-value" id="compDiffCapitalVal">0 TZS</div>
+            <div class="kpi-sub" id="compDiffCapitalStatus">-</div>
+          </div>
+        </div>
+        <div id="ownerAllBranchesTableWrap" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tawi (Branch)</th>
+                <th class="text-right">Mtaji wa Mmiliki</th>
+                <th class="text-right">Mtaji Halisi wa Siku/Mwisho</th>
+                <th class="text-right">Mabadiliko (Faida/Hasara vs Mtaji)</th>
+                <th>Hali</th>
+              </tr>
+            </thead>
+            <tbody id="allBranchesComparisonBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Ulinganifu: Mtaji wa Asubuhi vs Mtaji wa Usiku</span>
+          <span id="compareDateBadge" class="badge badge-flat"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Akaunti / Kipengele</th>
+                <th class="text-right">Asubuhi (TZS)</th>
+                <th class="text-right">Usiku (TZS)</th>
+                <th class="text-right">Mabadiliko (Usiku - Asubuhi)</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ownerCapitalEditorCard" class="card">
+        <div class="card-title"><span>3. Ongeza au Badili Mtaji wa Mmiliki</span></div>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label>Tawi (Branch)</label>
+            <select id="compCapBranchSelect"></select>
+          </div>
+          <div>
+            <label>Aina ya Hatua</label>
+            <select id="compCapModeSelect">
+              <option value="add">Ongeza Kiasi Kwenye Mtaji wa Sasa (+)</option>
+              <option value="set">Weka / Badili Jumla ya Mtaji wa Mmiliki (=)</option>
+            </select>
+          </div>
+          <div>
+            <label>Kiasi (TZS)</label>
+            <input type="number" id="compCapAmountInput" min="0" placeholder="Mfano: 250000" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Maelezo (Hiari)</label>
+            <input type="text" id="compCapNoteInput" placeholder="Mfano: Ongezeko la mtaji wa siku" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" onclick="saveOwnerCapitalFromComparison()">Hifadhi & Sasisha Ulinganifu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. DAFTARI LA MADENI ==================== -->
+  <div id="view-debts" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>Daftari la Wateja Wanaodaiwa</span>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <select id="debtBranchFilter" style="width:auto;" onchange="renderDebtsLedger()"></select>
+          <span id="totalActiveDebtBadge" class="badge badge-down">Jumla: 0 TZS</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tawi</th>
+              <th>Jina la Mteja</th>
+              <th>Simu</th>
+              <th>Tarehe</th>
+              <th class="text-right">Kiasi (TZS)</th>
+              <th>Hali</th>
+              <th>Hatua</th>
+            </tr>
+          </thead>
+          <tbody id="activeDebtsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. USAJILI WA WAFANYAKAZI & MATAWI ==================== -->
+  <div id="view-admin" class="view">
+    <div id="adminUnlockedContent" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>1. Usimamizi wa Matawi (Branches)</span></div>
+          <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <input type="text" id="newBranchName" placeholder="Jina la Tawi Jipya (Mfano: Branch 4)" />
+            <button type="button" class="btn btn-primary" onclick="addBranch()">+ Ongeza Tawi</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Jina la Tawi (Branch)</th>
+                <th>Hatua</th>
+              </tr>
+            </thead>
+            <tbody id="branchesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>2. Sajili Mfanyakazi Mpya</span></div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Jina Kamili la Mfanyakazi *</label>
+              <input type="text" id="regFullName" placeholder="Mfano: Amina Salum" />
+            </div>
+            <div>
+              <label>Namba ya Simu</label>
+              <input type="text" id="regPhone" placeholder="Mfano: 0712000000" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Tawi Analofanyia Kazi (Branch) *</label>
+              <select id="regBranch"></select>
+            </div>
+            <div>
+              <label>Cheo / Nafasi</label>
+              <input type="text" id="regRole" value="Wakala / Mhudumu" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div>
+              <label>Username ya Kuingilia *</label>
+              <input type="text" id="regUsername" placeholder="Mfano: amina" />
+            </div>
+            <div>
+              <label>Nywila (Password) *</label>
+              <input type="text" id="regPassword" placeholder="Mfano: 1234" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-success" onclick="registerStaff()">Hifadhi Usajili wa Mfanyakazi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Orodha ya Wafanyakazi Waliosajiliwa</span></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Jina Kamili</th>
+                <th>Simu</th>
+                <th>Tawi (Branch)</th>
+                <th>Cheo</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Hatua</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HARIRI WASIFU WA MMILIKI ==================== -->
+  <div id="editOwnerProfileCard" class="card" style="display:none; max-width:520px; margin:20px auto;">
+    <div class="card-title">
+      <span>Hariri Wasifu wa Mmiliki</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeOwnerProfileBox()">Funga</button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Jina Kamili la Mmiliki *</label>
+      <input type="text" id="epOwnerName" placeholder="Andika jina sahihi la mmiliki" />
+    </div>
+    <div style="margin-bottom:14px;">
+      <label>Namba ya Simu (Username ya Kuingilia) *</label>
+      <input type="tel" id="epOwnerPhone" placeholder="Mfano: 0712345678" />
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn btn-primary" onclick="submitOwnerProfileUpdate()">Hifadhi Mabadiliko</button>
+      <button type="button" class="btn btn-outline" onclick="closeOwnerProfileBox()">Ghairi</button>
+    </div>
+  </div>
+
+  <!-- ==================== BADILI PASSWORD ==================== -->
+  <div id="changePasswordModalCard" class="card" style="display:none; max-width:520px; margin:20px auto;">
+    <div class="card-title">
+      <span>Badili Nywila (Password) Yako</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closePasswordBox()">Funga</button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Password ya Sasa</label>
+      <input type="password" id="cpCurrentPass" placeholder="Weka password yako ya sasa" />
+    </div>
+    <div style="margin-bottom:14px;">
+      <label>Password Mpya (Angalau herufi/namba 4)</label>
+      <input type="password" id="cpNewPass" placeholder="Weka password mpya" />
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn btn-primary" onclick="submitPasswordChange()">Hifadhi Password Mpya</button>
+      <button type="button" class="btn btn-outline" onclick="closePasswordBox()">Ghairi</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ==================== TAARIFA ZAKO ZA SUPABASE ====================
+  const SUPABASE_URL = 'https://cehcxidmfrrftwumjvra.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_GtZqTuAO2iJyaG8qRAn6KA_eF-jWhVY';
+  const ROW_ID = 'main_system';
+
+  const ACCOUNTS = [
+    { key: 'cash', label: 'Cash in hand', tag: '', tagClass: '', inputClass: '' },
+    { key: 'airtel', label: 'Float Airtel money', tag: 'Airtel', tagClass: 'tag-airtel', inputClass: 'input-airtel' },
+    { key: 'yas', label: 'Float Mix by Yas', tag: 'Yas', tagClass: 'tag-yas', inputClass: 'input-yas' },
+    { key: 'mpesa', label: 'Float M-Pesa', tag: 'Voda', tagClass: 'tag-voda', inputClass: 'input-voda' },
+    { key: 'halopesa', label: 'Float Halopesa', tag: 'Halotel', tagClass: 'tag-halotel', inputClass: 'input-halotel' },
+    { key: 'crdb', label: 'Float CRDB', tag: '', tagClass: '', inputClass: '' },
+    { key: 'nmb', label: 'Float NMB', tag: '', tagClass: '', inputClass: '' },
+    { key: 'nbc', label: 'Float NBC', tag: '', tagClass: '', inputClass: '' },
+    { key: 'amana', label: 'Float Amana Bank', tag: '', tagClass: '', inputClass: '' },
+    { key: 'lipa', label: 'Float lipa', tag: '', tagClass: '', inputClass: '' },
+    { key: 'yas_rusha', label: 'Float Yas rusha', tag: 'Yas', tagClass: 'tag-yas', inputClass: 'input-yas' },
+    { key: 'changes', label: 'Changes (pesa za sarafu)', tag: '', tagClass: '', inputClass: '' }
+  ];
+
+  const KEYS = {
+    RECORDS: 'wakala_v2_records',
+    BRANCHES: 'wakala_v2_branches',
+    STAFF: 'wakala_v2_staff',
+    OWNER_ACCOUNT: 'wakala_v2_owner_account',
+    OWNER_CAPITAL: 'wakala_v2_owner_capital'
+  };
+
+  let currentSession = null;
+  let activeTabName = '';
+
+  function isSupabaseConfigured() {
+    return SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('WEKA-PROJECT-ID') &&
+      SUPABASE_ANON_KEY.length > 15 &&
+      !SUPABASE_ANON_KEY.includes('WEKA-ANON-PUBLIC-KEY');
+  }
+
+  function setSyncStatus(text, isOk = true) {
+    const el = document.getElementById('dbSyncStatus');
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = isOk ? '#ccfbf1' : '#fde68a';
+  }
+
+  function buildPayloadFromLocal() {
+    return {
+      ownerAccount: getOwnerAccount(),
+      ownerCapital: getOwnerCapitalMap(),
+      branches: getBranches(),
+      staff: getStaffList(),
+      records: getRecords()
+    };
+  }
+
+  function applyPayloadToLocal(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    if (payload.ownerAccount) localStorage.setItem(KEYS.OWNER_ACCOUNT, JSON.stringify(payload.ownerAccount));
+    if (payload.ownerCapital && typeof payload.ownerCapital === 'object') {
+      localStorage.setItem(KEYS.OWNER_CAPITAL, JSON.stringify(payload.ownerCapital));
+    }
+    if (Array.isArray(payload.branches) && payload.branches.length) {
+      localStorage.setItem(KEYS.BRANCHES, JSON.stringify(payload.branches));
+    }
+    if (Array.isArray(payload.staff)) {
+      localStorage.setItem(KEYS.STAFF, JSON.stringify(payload.staff));
+    }
+    if (Array.isArray(payload.records)) {
+      localStorage.setItem(KEYS.RECORDS, JSON.stringify(payload.records));
+    }
+  }
+
+  async function pushStateToCloud() {
+    if (!isSupabaseConfigured()) {
+      setSyncStatus('Local Storage (Weka Supabase keys)', false);
+      return;
+    }
+    try {
+      setSyncStatus('Inahifadhi DB...');
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/wakala_state?on_conflict=id`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify([{
+          id: ROW_ID,
+          payload: buildPayloadFromLocal(),
+          updated_at: new Date().toISOString()
+        }])
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setSyncStatus('DB Imeunganishwa ✓');
+    } catch (err) {
+      setSyncStatus('Hitilafu ya DB (Imekaa Local)', false);
+    }
+  }
+
+  async function refreshFromCloud(showAlert = false) {
+    if (!isSupabaseConfigured()) {
+      setSyncStatus('Local Storage (Weka Supabase keys)', false);
+      if (showAlert) alert('Weka SUPABASE_URL na SUPABASE_ANON_KEY kwanza ili kusawazisha kwenye simu zote.');
+      return;
+    }
+    try {
+      setSyncStatus('Inavuta DB...');
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/wakala_state?id=eq.${encodeURIComponent(ROW_ID)}&select=payload`,
+        {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        }
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length && rows[0].payload) {
+        applyPayloadToLocal(rows[0].payload);
+      }
+      setSyncStatus('DB Imeunganishwa ✓');
+      populateBranchDropdowns();
+      if (!currentSession) {
+        syncAuthGate();
+      } else if (activeTabName === 'owner') {
+        renderOwnerDashboard();
+      } else if (activeTabName === 'comparison') {
+        renderComparisonMenu();
+      } else if (activeTabName === 'debts') {
+        renderDebtsLedger();
+      } else if (activeTabName === 'staff-history') {
+        renderStaffSubmittedHistory();
+      } else if (activeTabName === 'admin') {
+        renderAdminView();
+      }
+      if (showAlert) alert('Data mpya imevutwa kutoka kwenye database!');
+    } catch (err) {
+      setSyncStatus('Imeshindwa kuvuta DB', false);
+      if (showAlert) alert('Imeshindikana kuvuta data kutoka kwenye database.');
+    }
+  }
+
+  function getOwnerAccount() {
+    return JSON.parse(localStorage.getItem(KEYS.OWNER_ACCOUNT) || 'null');
+  }
+  function setOwnerAccount(acc) {
+    localStorage.setItem(KEYS.OWNER_ACCOUNT, JSON.stringify(acc));
+    pushStateToCloud();
+  }
+
+  function getOwnerCapitalMap() {
+    return JSON.parse(localStorage.getItem(KEYS.OWNER_CAPITAL) || '{}');
+  }
+  function setOwnerCapitalMap(map) {
+    localStorage.setItem(KEYS.OWNER_CAPITAL, JSON.stringify(map));
+    pushStateToCloud();
+  }
+  function getBranchOwnerCapital(branchName) {
+    const map = getOwnerCapitalMap();
+    const entry = map[branchName];
+    if (!entry) return { amount: 0, note: 'Bado haujawekwa', updatedAt: '' };
+    if (typeof entry === 'number') return { amount: entry, note: '', updatedAt: '' };
+    return { amount: Number(entry.amount || 0), note: entry.note || '', updatedAt: entry.updatedAt || '' };
+  }
+
+  function getBranches() {
+    let b = JSON.parse(localStorage.getItem(KEYS.BRANCHES) || 'null');
+    if (!b || !b.length) {
+      b = ['Branch 1 (Kuu)', 'Branch 2', 'Branch 3'];
+      localStorage.setItem(KEYS.BRANCHES, JSON.stringify(b));
+    }
+    return b;
+  }
+  function setBranches(list) {
+    localStorage.setItem(KEYS.BRANCHES, JSON.stringify(list));
+    pushStateToCloud();
+  }
+
+  function getStaffList() { return JSON.parse(localStorage.getItem(KEYS.STAFF) || '[]'); }
+  function setStaffList(list) {
+    localStorage.setItem(KEYS.STAFF, JSON.stringify(list));
+    pushStateToCloud();
+  }
+
+  function getRecords() { return JSON.parse(localStorage.getItem(KEYS.RECORDS) || '[]'); }
+  function setRecords(records) {
+    records.sort((a, b) => {
+      if (a.date !== b.date) return a.date.localeCompare(b.date);
+      if (a.shift === b.shift) return 0;
+      return a.shift === 'Asubuhi' ? -1 : 1;
+    });
+    localStorage.setItem(KEYS.RECORDS, JSON.stringify(records));
+    pushStateToCloud();
+  }
+
+  function formatTZS(num) { return Number(num || 0).toLocaleString('en-US') + ' TZS'; }
+  function formatSignedTZS(num) {
+    const n = Number(num || 0);
+    if (n > 0) return '+' + n.toLocaleString('en-US') + ' TZS';
+    return n.toLocaleString('en-US') + ' TZS';
+  }
+  function todayISO() {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - (off * 60 * 1000)).toISOString().split('T')[0];
+  }
+
+  function getOrderedAmountInputs() {
+    const workspace = document.getElementById('staffWorkspace');
+    if (!workspace) return [];
+    return Array.from(workspace.querySelectorAll('input.amount-step-input')).filter(el => {
+      return el.offsetParent !== null && !el.disabled && !el.readOnly;
+    });
+  }
+
+  function attachAmountEnterNavigation(inputEl) {
+    if (!inputEl || inputEl.dataset.enterNavBound === '1') return;
+    inputEl.dataset.enterNavBound = '1';
+    inputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        recalculatePreview();
+
+        const inputs = getOrderedAmountInputs();
+        const idx = inputs.indexOf(inputEl);
+
+        if (idx >= 0 && idx < inputs.length - 1) {
+          const nextInput = inputs[idx + 1];
+          nextInput.focus();
+          if (typeof nextInput.select === 'function') nextInput.select();
+          nextInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        if (inputEl.classList.contains('c-amount')) {
+          addCustomerDebtRow();
+          const updatedInputs = getOrderedAmountInputs();
+          const newAmountInput = updatedInputs[updatedInputs.length - 1];
+          if (newAmountInput) {
+            newAmountInput.focus();
+            if (typeof newAmountInput.select === 'function') newAmountInput.select();
+            newAmountInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      }
+    });
+  }
+
+  function bindAllAmountStepInputs() {
+    document.querySelectorAll('#staffWorkspace input.amount-step-input').forEach(attachAmountEnterNavigation);
+  }
+
+  function syncAuthGate() {
+    const ownerAcc = getOwnerAccount();
+    const headerAuthArea = document.getElementById('headerAuthArea');
+    const authGateSection = document.getElementById('authGateSection');
+
+    closePasswordBox();
+    closeOwnerProfileBox();
+
+    if (!currentSession) {
+      headerAuthArea.style.display = 'none';
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      authGateSection.style.display = 'block';
+
+      if (!ownerAcc) {
+        document.getElementById('ownerSetupBox').style.display = 'block';
+        document.getElementById('mainLoginBox').style.display = 'none';
+      } else {
+        document.getElementById('ownerSetupBox').style.display = 'none';
+        document.getElementById('mainLoginBox').style.display = 'block';
+      }
+      return;
+    }
+
+    authGateSection.style.display = 'none';
+    headerAuthArea.style.display = 'flex';
+    buildRoleMenu();
+  }
+
+  function registerOwnerAccount() {
+    const fullName = document.getElementById('setupOwnerName').value.trim() || 'Mmiliki';
+    const phone = document.getElementById('setupOwnerPhone').value.trim();
+    const password = document.getElementById('setupOwnerPass').value.trim();
+
+    if (!phone) return alert('Tafadhali weka Namba ya Simu (itakuwa Username yako).');
+    if (password.length < 4) return alert('Password iwe na angalau herufi au tarakimu 4.');
+
+    const ownerObj = { fullName, username: phone, password };
+    setOwnerAccount(ownerObj);
+
+    document.getElementById('setupOwnerName').value = '';
+    document.getElementById('setupOwnerPhone').value = '';
+    document.getElementById('setupOwnerPass').value = '';
+
+    currentSession = {
+      role: 'owner',
+      username: ownerObj.username,
+      fullName: ownerObj.fullName,
+      branch: ''
+    };
+
+    alert(`Akaunti ya Mmiliki imesajiliwa! Username yako ni: ${phone}`);
+    enterLoggedInDashboard('owner');
+  }
+
+  function loginToSystem() {
+    const userInput = document.getElementById('gateUsername').value.trim();
+    const passInput = document.getElementById('gatePassword').value.trim();
+
+    if (!userInput || !passInput) return alert('Tafadhali weka Username na Password.');
+
+    const ownerAcc = getOwnerAccount();
+    if (ownerAcc && userInput === ownerAcc.username && passInput === ownerAcc.password) {
+      document.getElementById('gateUsername').value = '';
+      document.getElementById('gatePassword').value = '';
+      currentSession = {
+        role: 'owner',
+        username: ownerAcc.username,
+        fullName: ownerAcc.fullName || 'Mmiliki',
+        branch: ''
+      };
+      enterLoggedInDashboard('owner');
+      return;
+    }
+
+    const staff = getStaffList().find(
+      s => s.username.toLowerCase() === userInput.toLowerCase() && s.password === passInput
+    );
+
+    if (staff) {
+      document.getElementById('gateUsername').value = '';
+      document.getElementById('gatePassword').value = '';
+      currentSession = {
+        role: 'staff',
+        username: staff.username,
+        fullName: staff.fullName,
+        branch: staff.branch
+      };
+      enterLoggedInDashboard('staff');
+      return;
+    }
+
+    alert('Username au Password si sahihi!');
+  }
+
+  function enterLoggedInDashboard(defaultTab) {
+    populateBranchDropdowns();
+    syncAuthGate();
+    switchView(defaultTab);
+  }
+
+  function logoutUser() {
+    currentSession = null;
+    activeTabName = '';
+    document.getElementById('staffWorkspace').style.display = 'none';
+    document.getElementById('ownerDashboardContent').style.display = 'none';
+    document.getElementById('comparisonViewContent').style.display = 'none';
+    document.getElementById('adminUnlockedContent').style.display = 'none';
+    syncAuthGate();
+  }
+
+  function buildRoleMenu() {
+    const tabsContainer = document.getElementById('roleTabs');
+    const badgeEl = document.getElementById('headerUserBadge');
+
+    if (currentSession.role === 'owner') {
+      badgeEl.textContent = `Mmiliki: ${currentSession.fullName} (${currentSession.username})`;
+      tabsContainer.innerHTML = `
+        <button type="button" class="tab-btn" data-tab="owner" onclick="switchView('owner')">1. Ripoti & Mtaji</button>
+        <button type="button" class="tab-btn" data-tab="comparison" onclick="switchView('comparison')">2. Ulinganifu wa Mtaji</button>
+        <button type="button" class="tab-btn" data-tab="debts" onclick="switchView('debts')">3. Daftari la Madeni</button>
+        <button type="button" class="tab-btn" data-tab="admin" onclick="switchView('admin')">4. Wafanyakazi & Matawi</button>
+      `;
+    } else {
+      badgeEl.textContent = `Mfanyakazi: ${currentSession.fullName} | ${currentSession.branch}`;
+      tabsContainer.innerHTML = `
+        <button type="button" class="tab-btn" data-tab="staff" onclick="switchView('staff')">1. Jaza Taarifa za Siku</button>
+        <button type="button" class="tab-btn" data-tab="comparison" onclick="switchView('comparison')">2. Ulinganifu wa Mtaji</button>
+        <button type="button" class="tab-btn" data-tab="debts" onclick="switchView('debts')">3. Daftari la Madeni</button>
+        <button type="button" class="tab-btn" data-tab="staff-history" onclick="switchView('staff-history')">4. Data Nilizotuma</button>
+      `;
+    }
+  }
+
+  function switchView(viewName) {
+    if (!currentSession) return syncAuthGate();
+    if (currentSession.role !== 'owner' && (viewName === 'owner' || viewName === 'admin')) {
+      return alert('Huna ruhusa ya kufungua sehemu hii.');
+    }
+
+    closePasswordBox();
+    closeOwnerProfileBox();
+    activeTabName = viewName;
+
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('#roleTabs .tab-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-tab') === viewName);
+    });
+
+    const targetView = document.getElementById(`view-${viewName}`);
+    if (targetView) targetView.classList.add('active');
+
+    populateBranchDropdowns();
+
+    if (viewName === 'staff' && currentSession.role === 'staff') {
+      document.getElementById('staffWorkspace').style.display = 'block';
+      document.getElementById('loggedStaffFullName').textContent = currentSession.fullName;
+      document.getElementById('loggedStaffBranch').textContent = currentSession.branch;
+      document.getElementById('loggedStaffUsername').textContent = currentSession.username;
+      document.getElementById('entryBranchDisplay').value = currentSession.branch;
+      clearStaffForm();
+      checkPendingRollbackForBranch(currentSession.branch);
+    }
+    if (viewName === 'staff-history' && currentSession.role === 'staff') renderStaffSubmittedHistory();
+    if (viewName === 'owner' && currentSession.role === 'owner') {
+      document.getElementById('ownerDashboardContent').style.display = 'block';
+      document.getElementById('ownerGreetingText').textContent = `Namba ya Simu (Username): ${currentSession.username}`;
+      syncCapitalInputHint();
+      renderOwnerDashboard();
+    }
+    if (viewName === 'comparison') {
+      document.getElementById('comparisonViewContent').style.display = 'block';
+      renderComparisonMenu();
+    }
+    if (viewName === 'debts') renderDebtsLedger();
+    if (viewName === 'admin' && currentSession.role === 'owner') {
+      document.getElementById('adminUnlockedContent').style.display = 'block';
+      renderAdminView();
+    }
+  }
+
+  function returnFromComparison() {
+    if (!currentSession) return;
+    switchView(currentSession.role === 'owner' ? 'owner' : 'staff');
+  }
+
+  function toggleOwnerProfileBox() {
+    if (!currentSession || currentSession.role !== 'owner') return;
+    const ownerAcc = getOwnerAccount() || {};
+    closePasswordBox();
+    document.getElementById('epOwnerName').value = ownerAcc.fullName || currentSession.fullName || '';
+    document.getElementById('epOwnerPhone').value = ownerAcc.username || currentSession.username || '';
+    document.getElementById('editOwnerProfileCard').style.display = 'block';
+    document.getElementById('editOwnerProfileCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function closeOwnerProfileBox() {
+    const el = document.getElementById('editOwnerProfileCard');
+    if (el) el.style.display = 'none';
+  }
+
+  function submitOwnerProfileUpdate() {
+    if (!currentSession || currentSession.role !== 'owner') return;
+    const newName = document.getElementById('epOwnerName').value.trim();
+    const newPhone = document.getElementById('epOwnerPhone').value.trim();
+
+    if (!newName) return alert('Tafadhali weka Jina Kamili la Mmiliki.');
+    if (!newPhone) return alert('Tafadhali weka Namba ya Simu (Username).');
+
+    const ownerAcc = getOwnerAccount() || {};
+    ownerAcc.fullName = newName;
+    ownerAcc.username = newPhone;
+    setOwnerAccount(ownerAcc);
+
+    currentSession.fullName = newName;
+    currentSession.username = newPhone;
+
+    document.getElementById('ownerGreetingText').textContent = `Namba ya Simu (Username): ${newPhone}`;
+    buildRoleMenu();
+    document.querySelectorAll('#roleTabs .tab-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-tab') === activeTabName);
+    });
+    closeOwnerProfileBox();
+    alert('Wasifu wa Mmiliki umesasishwa!');
+  }
+
+  function togglePasswordBox() {
+    closeOwnerProfileBox();
+    document.getElementById('cpCurrentPass').value = '';
+    document.getElementById('cpNewPass').value = '';
+    document.getElementById('changePasswordModalCard').style.display = 'block';
+  }
+
+  function closePasswordBox() {
+    document.getElementById('changePasswordModalCard').style.display = 'none';
+  }
+
+  function submitPasswordChange() {
+    if (!currentSession) return;
+    const currentPass = document.getElementById('cpCurrentPass').value.trim();
+    const newPass = document.getElementById('cpNewPass').value.trim();
+    if (newPass.length < 4) return alert('Password mpya iwe na angalau herufi au tarakimu 4.');
+
+    if (currentSession.role === 'owner') {
+      const ownerAcc = getOwnerAccount();
+      if (!ownerAcc || currentPass !== ownerAcc.password) return alert('Password ya sasa si sahihi!');
+      ownerAcc.password = newPass;
+      setOwnerAccount(ownerAcc);
+      closePasswordBox();
+      alert('Password ya Mmiliki imebadilishwa!');
+    } else {
+      const staffList = getStaffList();
+      const idx = staffList.findIndex(s => s.username.toLowerCase() === currentSession.username.toLowerCase());
+      if (idx === -1 || currentPass !== staffList[idx].password) return alert('Password ya sasa si sahihi!');
+      staffList[idx].password = newPass;
+      setStaffList(staffList);
+      closePasswordBox();
+      alert('Password yako imebadilishwa!');
+    }
+  }
+
+  function populateBranchDropdowns() {
+    const branches = getBranches();
+    const regSelect = document.getElementById('regBranch');
+    if (regSelect) regSelect.innerHTML = branches.map(b => `<option value="${b}">${b}</option>`).join('');
+
+    const ownerFilter = document.getElementById('ownerBranchFilter');
+    if (ownerFilter) {
+      const prev = ownerFilter.value;
+      ownerFilter.innerHTML = branches.map(b => `<option value="${b}">${b}</option>`).join('');
+      if (branches.includes(prev)) ownerFilter.value = prev;
+    }
+
+    const capBranchSelect = document.getElementById('capBranchSelect');
+    if (capBranchSelect) {
+      const prevC = capBranchSelect.value;
+      capBranchSelect.innerHTML = branches.map(b => `<option value="${b}">${b}</option>`).join('');
+      if (ownerFilter && branches.includes(ownerFilter.value)) capBranchSelect.value = ownerFilter.value;
+      else if (branches.includes(prevC)) capBranchSelect.value = prevC;
+    }
+
+    const compBranchFilter = document.getElementById('compBranchFilter');
+    if (compBranchFilter) {
+      const prevComp = compBranchFilter.value;
+      compBranchFilter.innerHTML = branches.map(b => `<option value="${b}">${b}</option>`).join('');
+      if (currentSession && currentSession.role === 'staff' && currentSession.branch) compBranchFilter.value = currentSession.branch;
+      else if (ownerFilter && branches.includes(ownerFilter.value)) compBranchFilter.value = ownerFilter.value;
+      else if (branches.includes(prevComp)) compBranchFilter.value = prevComp;
+    }
+
+    const compCapBranchSelect = document.getElementById('compCapBranchSelect');
+    if (compCapBranchSelect) {
+      const prevCC = compCapBranchSelect.value;
+      compCapBranchSelect.innerHTML = branches.map(b => `<option value="${b}">${b}</option>`).join('');
+      if (compBranchFilter && branches.includes(compBranchFilter.value)) compCapBranchSelect.value = compBranchFilter.value;
+      else if (branches.includes(prevCC)) compCapBranchSelect.value = prevCC;
+    }
+
+    const debtFilter = document.getElementById('debtBranchFilter');
+    if (debtFilter) {
+      const prevD = debtFilter.value;
+      debtFilter.innerHTML = `<option value="ALL">Matawi Yote</option>` + branches.map(b => `<option value="${b}">${b}</option>`).join('');
+      if (prevD) debtFilter.value = prevD;
+    }
+  }
+
+  function addBranch() {
+    const inp = document.getElementById('newBranchName');
+    const name = inp.value.trim();
+    if (!name) return alert('Andika jina la tawi kwanza.');
+    const branches = getBranches();
+    if (branches.includes(name)) return alert('Tawi hili tayari lipo.');
+    branches.push(name);
+    setBranches(branches);
+    inp.value = '';
+    populateBranchDropdowns();
+    renderAdminView();
+    alert(`Tawi "${name}" limeongezwa!`);
+  }
+
+  function deleteBranch(idx) {
+    const branches = getBranches();
+    if (branches.length <= 1) return alert('Lazima libaki angalau tawi moja.');
+    if (!confirm(`Una uhakika unataka kufuta tawi "${branches[idx]}"?`)) return;
+    branches.splice(idx, 1);
+    setBranches(branches);
+    populateBranchDropdowns();
+    renderAdminView();
+  }
+
+  function registerStaff() {
+    const fullName = document.getElementById('regFullName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const branch = document.getElementById('regBranch').value;
+    const role = document.getElementById('regRole').value.trim() || 'Wakala / Mhudumu';
+    const username = document.getElementById('regUsername').value.trim().toLowerCase();
+    const password = document.getElementById('regPassword').value.trim();
+
+    if (!fullName || !username || !password || !branch) return alert('Jaza Jina Kamili, Tawi, Username na Password.');
+    const ownerAcc = getOwnerAccount();
+    if (ownerAcc && username === ownerAcc.username.toLowerCase()) return alert('Username inafanana na namba ya Mmiliki.');
+
+    const list = getStaffList();
+    if (list.some(s => s.username.toLowerCase() === username)) return alert('Username hii tayari inatumiwa.');
+
+    list.push({ id: 'stf_' + Date.now(), fullName, phone, branch, role, username, password });
+    setStaffList(list);
+
+    document.getElementById('regFullName').value = '';
+    document.getElementById('regPhone').value = '';
+    document.getElementById('regUsername').value = '';
+    document.getElementById('regPassword').value = '';
+    renderAdminView();
+    alert(`Mfanyakazi ${fullName} amesajiliwa kwenye ${branch}!`);
+  }
+
+  function deleteStaff(id) {
+    if (!confirm('Futa mfanyakazi huyu?')) return;
+    setStaffList(getStaffList().filter(s => s.id !== id));
+    renderAdminView();
+  }
+
+  function renderAdminView() {
+    const branches = getBranches();
+    document.getElementById('branchesTableBody').innerHTML = branches.map((b, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${b}</strong></td>
+        <td><button type="button" class="btn btn-danger" onclick="deleteBranch(${i})">Futa</button></td>
+      </tr>
+    `).join('');
+
+    const staff = getStaffList();
+    const tbody = document.getElementById('staffTableBody');
+    if (!staff.length) {
+      tbody.innerHTML = '<tr><td colspan="7">Hakuna mfanyakazi aliyesajiliwa bado.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = staff.map(s => `
+      <tr>
+        <td><strong>${s.fullName}</strong></td>
+        <td>${s.phone || '-'}</td>
+        <td><span class="badge badge-up">${s.branch}</span></td>
+        <td>${s.role}</td>
+        <td><code>${s.username}</code></td>
+        <td><code>${s.password}</code></td>
+        <td><button type="button" class="btn btn-danger" onclick="deleteStaff('${s.id}')">Futa</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function syncCapitalInputHint() {
+    const br = document.getElementById('capBranchSelect').value;
+    const mode = document.getElementById('capModeSelect').value;
+    const currentCap = getBranchOwnerCapital(br);
+    document.getElementById('capitalFormBranchBadge').textContent = `${br} | Sasa: ${formatTZS(currentCap.amount)}`;
+    document.getElementById('capAmountLabel').textContent =
+      mode === 'add' ? 'Kiasi cha Kuongeza (TZS)' : 'Jumla ya Mtaji Mpya wa Mmiliki (TZS)';
+  }
+
+  function applyOwnerCapitalUpdate(branch, mode, rawAmount, note) {
+    const amount = parseFloat(rawAmount);
+    if (!branch) return alert('Chagua tawi.');
+    if (isNaN(amount) || amount < 0) return alert('Weka kiasi sahihi (0 au zaidi).');
+
+    const map = getOwnerCapitalMap();
+    const prev = getBranchOwnerCapital(branch);
+    const finalAmount = mode === 'add' ? (prev.amount + amount) : amount;
+
+    map[branch] = {
+      amount: finalAmount,
+      note: note ? note.trim() : (prev.note || ''),
+      updatedAt: new Date().toISOString()
+    };
+    setOwnerCapitalMap(map);
+    return finalAmount;
+  }
+
+  function saveOwnerCapital() {
+    if (!currentSession || currentSession.role !== 'owner') return;
+    const branch = document.getElementById('capBranchSelect').value;
+    const mode = document.getElementById('capModeSelect').value;
+    const amount = document.getElementById('capAmountInput').value;
+    const note = document.getElementById('capNoteInput').value;
+
+    const updated = applyOwnerCapitalUpdate(branch, mode, amount, note);
+    if (updated === undefined) return;
+
+    document.getElementById('capAmountInput').value = '';
+    document.getElementById('capNoteInput').value = '';
+    document.getElementById('ownerBranchFilter').value = branch;
+    syncCapitalInputHint();
+    renderOwnerDashboard();
+    alert(`Mtaji wa Mmiliki kwa ${branch} sasa ni ${formatTZS(updated)}!`);
+  }
+
+  function saveOwnerCapitalFromComparison() {
+    if (!currentSession || currentSession.role !== 'owner') return;
+    const branch = document.getElementById('compCapBranchSelect').value;
+    const mode = document.getElementById('compCapModeSelect').value;
+    const amount = document.getElementById('compCapAmountInput').value;
+    const note = document.getElementById('compCapNoteInput').value;
+
+    const updated = applyOwnerCapitalUpdate(branch, mode, amount, note);
+    if (updated === undefined) return;
+
+    document.getElementById('compCapAmountInput').value = '';
+    document.getElementById('compCapNoteInput').value = '';
+    document.getElementById('compBranchFilter').value = branch;
+    renderComparisonMenu();
+    alert(`Mtaji wa Mmiliki kwa ${branch} umesasishwa kuwa ${formatTZS(updated)}!`);
+  }
+
+  function checkPendingRollbackForBranch(branchName) {
+    const rbRec = getRecords().find(r => r.branch === branchName && r.status === 'rollback');
+    const box = document.getElementById('rollbackNoticeBox');
+    if (rbRec) {
+      box.style.display = 'flex';
+      document.getElementById('rbDateShift').textContent = `${rbRec.date} (${rbRec.shift})`;
+      loadRecordIntoForm(rbRec);
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
+  function loadRecordIntoForm(rec) {
+    document.getElementById('entryDate').value = rec.date;
+    document.getElementById('entryShift').value = rec.shift;
+    ACCOUNTS.forEach(acc => {
+      document.getElementById(`acc_${acc.key}`).value = rec.accounts[acc.key] || 0;
+    });
+    document.getElementById('borrowedDebt').value = rec.borrowedDebt || 0;
+    document.getElementById('borrowedNote').value = rec.borrowedNote || '';
+
+    const container = document.getElementById('customerDebtsContainer');
+    container.innerHTML = '';
+    (rec.customerDebts || []).forEach(d => addCustomerDebtRow(d.name, d.phone, d.amount, d.date));
+    if (!(rec.customerDebts || []).length) addCustomerDebtRow();
+    bindAllAmountStepInputs();
+    recalculatePreview();
+  }
+
+  function cancelEditMode() {
+    document.getElementById('rollbackNoticeBox').style.display = 'none';
+    clearStaffForm();
+  }
+
+  function initAccountInputs() {
+    document.getElementById('accountsGrid').innerHTML = ACCOUNTS.map(acc => {
+      const badgeHtml = acc.tag ? `<span class="provider-tag ${acc.tagClass}">${acc.tag}</span>` : '';
+      const extraInputClass = acc.inputClass ? ` ${acc.inputClass}` : '';
+      return `
+        <div>
+          <label for="acc_${acc.key}">${acc.label}${badgeHtml}</label>
+          <input type="number" id="acc_${acc.key}" class="amount-step-input${extraInputClass}" value="0" min="0" oninput="recalculatePreview()" />
+        </div>
+      `;
+    }).join('');
+    bindAllAmountStepInputs();
+  }
+
+  function addCustomerDebtRow(name = '', phone = '', amount = '', date = '') {
+    const container = document.getElementById('customerDebtsContainer');
+    const row = document.createElement('div');
+    row.className = 'debt-row';
+    row.innerHTML = `
+      <input type="text" class="c-name" placeholder="Jina la mteja" value="${name}" />
+      <input type="text" class="c-phone" placeholder="Simu (07...)" value="${phone}" />
+      <input type="number" class="c-amount amount-step-input" placeholder="Kiasi (TZS)" value="${amount}" min="0" oninput="recalculatePreview()" />
+      <input type="hidden" class="c-date" value="${date || document.getElementById('entryDate').value}" />
+      <button type="button" class="btn btn-danger" onclick="this.parentElement.remove(); recalculatePreview();">Futa</button>
+    `;
+    container.appendChild(row);
+    attachAmountEnterNavigation(row.querySelector('.c-amount'));
+    recalculatePreview();
+  }
+
+  function collectFormData() {
+    const date = document.getElementById('entryDate').value;
+    const shift = document.getElementById('entryShift').value;
+    const branch = currentSession && currentSession.role === 'staff' ? currentSession.branch : '';
+    const staffName = currentSession ? currentSession.fullName : 'Mfanyakazi';
+    const staffUsername = currentSession ? currentSession.username : '';
+
+    const accounts = {};
+    let totalLiquid = 0;
+    ACCOUNTS.forEach(acc => {
+      const val = parseFloat(document.getElementById(`acc_${acc.key}`).value) || 0;
+      accounts[acc.key] = val;
+      totalLiquid += val;
+    });
+
+    const borrowedDebt = parseFloat(document.getElementById('borrowedDebt').value) || 0;
+    const borrowedNote = document.getElementById('borrowedNote').value.trim();
+
+    const customerDebts = [];
+    let totalCustomerDebt = 0;
+    document.querySelectorAll('#customerDebtsContainer .debt-row').forEach(row => {
+      const name = row.querySelector('.c-name').value.trim();
+      const phone = row.querySelector('.c-phone').value.trim();
+      const amount = parseFloat(row.querySelector('.c-amount').value) || 0;
+      const dDate = row.querySelector('.c-date').value || date;
+      if (name || amount > 0) {
+        customerDebts.push({ id: Date.now() + Math.random(), name: name || 'Mteja', phone, amount, date: dDate, paid: false });
+        totalCustomerDebt += amount;
+      }
+    });
+
+    const netCapital = totalLiquid + totalCustomerDebt - borrowedDebt;
+
+    return {
+      id: `${branch}__${date}__${shift}`,
+      branch, date, shift, staffName, staffUsername,
+      accounts, totalLiquid, borrowedDebt, borrowedNote,
+      customerDebts, totalCustomerDebt, netCapital,
+      status: 'submitted',
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function recalculatePreview() {
+    const current = collectFormData();
+    document.getElementById('prevLiquid').textContent = formatTZS(current.totalLiquid);
+    document.getElementById('prevReceivable').textContent = formatTZS(current.totalCustomerDebt);
+    document.getElementById('prevPayable').textContent = formatTZS(current.borrowedDebt);
+    document.getElementById('prevNetCapital').textContent = formatTZS(current.netCapital);
+
+    const branchRecords = getRecords().filter(r => r.branch === current.branch && r.id !== current.id);
+    const prev = branchRecords.length ? branchRecords[branchRecords.length - 1] : null;
+    const diffEl = document.getElementById('prevDiffText');
+
+    if (!prev) {
+      diffEl.textContent = 'Rekodi ya kwanza kwa tawi hili.';
+      diffEl.style.color = '#64748b';
+    } else {
+      const diff = current.netCapital - prev.netCapital;
+      if (diff > 0) {
+        diffEl.textContent = `▲ Faida/Ongezeko: +${formatTZS(diff)} toka ${prev.date} (${prev.shift})`;
+        diffEl.style.color = '#16a34a';
+      } else if (diff < 0) {
+        diffEl.textContent = `▼ Hasara/Upungufu: ${formatTZS(diff)} toka ${prev.date} (${prev.shift})`;
+        diffEl.style.color = '#dc2626';
+      } else {
+        diffEl.textContent = `● Sawa na ${prev.date} (${prev.shift})`;
+        diffEl.style.color = '#475569';
+      }
+    }
+  }
+
+  function saveRecord() {
+    if (!currentSession || currentSession.role !== 'staff') return alert('Ingia kama mfanyakazi kwanza.');
+    const entry = collectFormData();
+    if (!entry.date) return alert('Chagua tarehe.');
+
+    let records = getRecords();
+    const existingIdx = records.findIndex(r => r.id === entry.id);
+
+    if (existingIdx >= 0) {
+      if (records[existingIdx].status !== 'rollback') {
+        return alert(`Taarifa za ${entry.date} (${entry.shift}) tayari zimetumwa! Mwombe Mmiliki afanye Rollback.`);
+      }
+      records[existingIdx] = entry;
+    } else {
+      records.push(entry);
+    }
+
+    setRecords(records);
+    document.getElementById('rollbackNoticeBox').style.display = 'none';
+    clearStaffForm();
+    alert(`Taarifa za ${entry.branch} (${entry.date} - ${entry.shift}) zimetumwa na kuhifadhiwa.`);
+  }
+
+  function clearStaffForm() {
+    document.getElementById('entryDate').value = todayISO();
+    ACCOUNTS.forEach(acc => { document.getElementById(`acc_${acc.key}`).value = 0; });
+    document.getElementById('borrowedDebt').value = 0;
+    document.getElementById('borrowedNote').value = '';
+    document.getElementById('customerDebtsContainer').innerHTML = '';
+    addCustomerDebtRow();
+    bindAllAmountStepInputs();
+    recalculatePreview();
+  }
+
+  function carryForwardUnpaidDebts() {
+    if (!currentSession || currentSession.role !== 'staff') return;
+    const branchRecs = getRecords().filter(r => r.branch === currentSession.branch);
+    if (!branchRecs.length) return alert('Hakuna rekodi ya zamani kwa tawi hili.');
+    const last = branchRecs[branchRecs.length - 1];
+    const unpaid = (last.customerDebts || []).filter(d => !d.paid);
+    if (!unpaid.length) return alert('Hakuna madeni ya wateja ambayo hayajalipwa.');
+
+    const container = document.getElementById('customerDebtsContainer');
+    container.innerHTML = '';
+    unpaid.forEach(d => addCustomerDebtRow(d.name, d.phone, d.amount, d.date));
+    bindAllAmountStepInputs();
+    recalculatePreview();
+    alert(`Madeni ${unpaid.length} yameletwa!`);
+  }
+
+  function renderStaffSubmittedHistory() {
+    if (!currentSession || currentSession.role !== 'staff') return;
+    const container = document.getElementById('staffSubmittedHistoryList');
+    const badge = document.getElementById('staffHistoryCountBadge');
+
+    const myRecords = getRecords()
+      .filter(r => r.staffUsername === currentSession.username || r.branch === currentSession.branch)
+      .slice()
+      .reverse();
+
+    badge.textContent = `Rekodi ${myRecords.length}`;
+    if (!myRecords.length) {
+      container.innerHTML = '<p style="color:var(--muted);">Hujatuma taarifa zozote bado.</p>';
+      return;
+    }
+
+    container.innerHTML = myRecords.map(r => {
+      const statusLabel = r.status === 'rollback'
+        ? '<span class="badge badge-warn">Imerudishwa kwa Rollback</span>'
+        : '<span class="badge badge-up">Imetumwa (Read-Only)</span>';
+      const accSummary = ACCOUNTS
+        .filter(a => (r.accounts[a.key] || 0) > 0)
+        .map(a => `${a.label}: <strong>${formatTZS(r.accounts[a.key])}</strong>`)
+        .join(' • ') || 'Hakuna salio > 0';
+
+      return `
+        <div class="readonly-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div><strong>Tarehe: ${r.date}</strong> | Shift: <strong>${r.shift}</strong> | Tawi: <strong>${r.branch}</strong></div>
+            ${statusLabel}
+          </div>
+          <div style="font-size:0.84rem; color:#334155; margin-bottom:8px;">${accSummary}</div>
+          <div class="summary-strip" style="margin-bottom:0; background:#fff;">
+            <div><div class="kpi-label">Cash & Floats</div><div style="font-weight:700;">${formatTZS(r.totalLiquid)}</div></div>
+            <div><div class="kpi-label">Madeni Wateja</div><div style="font-weight:700; color:var(--primary);">${formatTZS(r.totalCustomerDebt)}</div></div>
+            <div><div class="kpi-label">Tuliyokopa</div><div style="font-weight:700; color:var(--danger);">${formatTZS(r.borrowedDebt)}</div></div>
+            <div><div class="kpi-label">Mtaji Halisi</div><div style="font-weight:800; color:var(--success);">${formatTZS(r.netCapital)}</div></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function triggerRollback(recordId) {
+    const records = getRecords();
+    const rec = records.find(r => r.id === recordId);
+    if (!rec) return;
+    if (!confirm(`Fanya ROLLBACK kwa taarifa za ${rec.branch} (${rec.date} - ${rec.shift}) za ${rec.staffName}?`)) return;
+    rec.status = 'rollback';
+    setRecords(records);
+    renderOwnerDashboard();
+    alert('Rollback imefanikiwa!');
+  }
+
+  function renderOwnerDashboard() {
+    const selectedBranch = document.getElementById('ownerBranchFilter').value;
+    const filterDate = document.getElementById('filterDate').value;
+    const branchRecords = getRecords().filter(r => r.branch === selectedBranch);
+    const ownerCap = getBranchOwnerCapital(selectedBranch);
+
+    const capSel = document.getElementById('capBranchSelect');
+    if (capSel && capSel.value !== selectedBranch) capSel.value = selectedBranch;
+    syncCapitalInputHint();
+
+    document.getElementById('kpiOwnerCapital').textContent = formatTZS(ownerCap.amount);
+    document.getElementById('kpiOwnerCapitalNote').textContent = ownerCap.note || 'Mtaji uliowekwa na mmiliki';
+    document.getElementById('chartBranchBadge').textContent = selectedBranch;
+
+    if (!branchRecords.length) {
+      document.getElementById('kpiNetCapital').textContent = '0 TZS';
+      document.getElementById('kpiShiftLabel').textContent = 'Hakuna rekodi bado';
+      document.getElementById('kpiVsOwnerCapital').textContent = formatSignedTZS(0 - ownerCap.amount);
+      document.getElementById('kpiVsOwnerSub').textContent = 'Hakuna mtaji wa siku uliorekodiwa';
+      document.getElementById('kpiDailyProfit').textContent = '-';
+      document.getElementById('kpiProfitSub').textContent = 'Inahitaji rekodi ya Asubuhi na Usiku';
+      document.getElementById('kpiReceivables').textContent = '0 TZS';
+      document.getElementById('kpiReceivableCount').textContent = 'Wateja 0';
+      document.getElementById('kpiPayables').textContent = '0 TZS';
+      document.getElementById('kpiPayableNote').textContent = '-';
+      document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="10">Hakuna historia kwa tawi hili.</td></tr>';
+      document.getElementById('capitalChart').innerHTML = '<p style="color:var(--muted);">Hakuna data ya grafu.</p>';
+      return;
+    }
+
+    const latest = branchRecords[branchRecords.length - 1];
+    document.getElementById('kpiNetCapital').textContent = formatTZS(latest.netCapital);
+    document.getElementById('kpiShiftLabel').textContent = `Kutoka shift ya mwisho: ${latest.date} (${latest.shift})`;
+
+    const diffVsOwner = latest.netCapital - ownerCap.amount;
+    const vsOwnerEl = document.getElementById('kpiVsOwnerCapital');
+    const vsOwnerSub = document.getElementById('kpiVsOwnerSub');
+    const vsOwnerBox = document.getElementById('kpiVsOwnerBox');
+    vsOwnerEl.textContent = formatSignedTZS(diffVsOwner);
+    if (diffVsOwner > 0) {
+      vsOwnerEl.style.color = 'var(--success)';
+      vsOwnerBox.className = 'kpi-box green';
+      vsOwnerSub.textContent = 'Mtaji wa siku uko juu ya mtaji wa mmiliki';
+    } else if (diffVsOwner < 0) {
+      vsOwnerEl.style.color = 'var(--danger)';
+      vsOwnerBox.className = 'kpi-box red';
+      vsOwnerSub.textContent = 'Mtaji wa siku uko chini ya mtaji wa mmiliki';
+    } else {
+      vsOwnerEl.style.color = 'var(--text)';
+      vsOwnerBox.className = 'kpi-box';
+      vsOwnerSub.textContent = 'Sawa na mtaji wa mmiliki';
+    }
+
+    document.getElementById('kpiReceivables').textContent = formatTZS(latest.totalCustomerDebt);
+    const activeCustomers = (latest.customerDebts || []).filter(d => !d.paid);
+    document.getElementById('kpiReceivableCount').textContent = `Wateja ${activeCustomers.length} wanaodaiwa`;
+    document.getElementById('kpiPayables').textContent = formatTZS(latest.borrowedDebt);
+    document.getElementById('kpiPayableNote').textContent = latest.borrowedNote || 'Hakuna maelezo';
+
+    const targetDate = filterDate || latest.date;
+    const morning = branchRecords.find(r => r.date === targetDate && r.shift === 'Asubuhi');
+    const night = branchRecords.find(r => r.date === targetDate && r.shift === 'Usiku');
+
+    const profitEl = document.getElementById('kpiDailyProfit');
+    const profitSubEl = document.getElementById('kpiProfitSub');
+    const profitBox = document.getElementById('kpiProfitBox');
+
+    if (morning && night) {
+      const dailyDiff = night.netCapital - morning.netCapital;
+      if (dailyDiff > 0) {
+        profitEl.textContent = `+${formatTZS(dailyDiff)}`;
+        profitEl.style.color = 'var(--success)';
+        profitBox.className = 'kpi-box green';
+        profitSubEl.textContent = `FAIDA: Mtaji umepanda toka ${formatTZS(morning.netCapital)} hadi ${formatTZS(night.netCapital)}`;
+      } else if (dailyDiff < 0) {
+        profitEl.textContent = `${formatTZS(dailyDiff)}`;
+        profitEl.style.color = 'var(--danger)';
+        profitBox.className = 'kpi-box red';
+        profitSubEl.textContent = `HASARA: Mtaji umeshuka toka ${formatTZS(morning.netCapital)}`;
+      } else {
+        profitEl.textContent = '0 TZS';
+        profitEl.style.color = 'var(--text)';
+        profitBox.className = 'kpi-box';
+        profitSubEl.textContent = 'Hakuna mabadiliko kati ya Asubuhi na Usiku';
+      }
+    } else {
+      profitEl.textContent = '-';
+      profitEl.style.color = 'var(--muted)';
+      profitBox.className = 'kpi-box';
+      profitSubEl.textContent = morning ? 'Inasubiri ripoti ya Usiku' : 'Inasubiri ripoti ya Asubuhi na Usiku';
+    }
+
+    const dailyMap = {};
+    branchRecords.forEach(r => { dailyMap[r.date] = r.netCapital; });
+    const dates = Object.keys(dailyMap).slice(-7);
+    const maxVal = Math.max(...dates.map(d => dailyMap[d]), ownerCap.amount, 1);
+
+    document.getElementById('capitalChart').innerHTML = dates.map(d => {
+      const val = dailyMap[d];
+      const heightPct = Math.max(Math.round((val / maxVal) * 100), 8);
+      const shortVal = val >= 1000000 ? (val / 1000000).toFixed(2) + 'M' : Math.round(val / 1000) + 'K';
+      return `
+        <div class="bar-col">
+          <div class="bar-val">${shortVal}</div>
+          <div class="bar" style="height:${heightPct}%;"></div>
+          <div class="bar-lbl">${d.slice(5)}</div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('historyTableBody').innerHTML = branchRecords.map(r => {
+      const isRb = r.status === 'rollback';
+      const statusBadge = isRb
+        ? '<span class="badge badge-warn">Inarekebishwa (Rollback)</span>'
+        : '<span class="badge badge-up">Imepokelewa</span>';
+
+      return `
+        <tr>
+          <td>${r.date}</td>
+          <td>${r.branch}</td>
+          <td><strong>${r.shift}</strong></td>
+          <td>${r.staffName}</td>
+          <td class="text-right">${formatTZS(r.totalLiquid)}</td>
+          <td class="text-right">${formatTZS(r.totalCustomerDebt)}</td>
+          <td class="text-right">${formatTZS(r.borrowedDebt)}</td>
+          <td class="text-right"><strong>${formatTZS(r.netCapital)}</strong></td>
+          <td>${statusBadge}</td>
+          <td style="white-space:nowrap;">
+            ${!isRb ? `<button type="button" class="btn btn-warning" onclick="triggerRollback('${r.id}')">Rollback</button>` : ''}
+            <button type="button" class="btn btn-danger" onclick="deleteRecord('${r.id}')">Futa</button>
+          </td>
+        </tr>
+      `;
+    }).reverse().join('');
+  }
+
+  function renderComparisonMenu() {
+    const isOwner = currentSession && currentSession.role === 'owner';
+    const selectedBranch = isOwner
+      ? document.getElementById('compBranchFilter').value
+      : currentSession.branch;
+
+    document.getElementById('compBranchFilterWrap').style.display = isOwner ? 'block' : 'none';
+    document.getElementById('compStaffBranchBadgeWrap').style.display = isOwner ? 'none' : 'block';
+    if (!isOwner) {
+      document.getElementById('compStaffBranchLabel').textContent = selectedBranch;
+      document.getElementById('comparisonSubtitleText').textContent = `Ufuatiliaji wa mtaji wa tawi lako (${selectedBranch}).`;
+      document.getElementById('compBackBtn').textContent = 'Rudi Kwenye Fomu';
+    } else {
+      document.getElementById('comparisonSubtitleText').textContent = 'Linganisha Mtaji wa Mmiliki, Mtaji wa Siku, na Asubuhi vs Usiku.';
+      document.getElementById('compBackBtn').textContent = 'Rudi Kwenye Ripoti';
+    }
+
+    document.getElementById('ownerAllBranchesTableWrap').style.display = isOwner ? 'block' : 'none';
+    document.getElementById('ownerCapitalEditorCard').style.display = isOwner ? 'block' : 'none';
+
+    const filterDate = document.getElementById('compDateFilter').value;
+    const allRecords = getRecords();
+    const branchRecords = allRecords.filter(r => r.branch === selectedBranch);
+    const ownerCap = getBranchOwnerCapital(selectedBranch);
+
+    const compCapSel = document.getElementById('compCapBranchSelect');
+    if (compCapSel && compCapSel.value !== selectedBranch) compCapSel.value = selectedBranch;
+
+    const latest = branchRecords.length ? branchRecords[branchRecords.length - 1] : null;
+    const targetDate = filterDate || (latest ? latest.date : todayISO());
+
+    const dayRecs = branchRecords.filter(r => r.date === targetDate);
+    const dayLatest = dayRecs.length ? dayRecs[dayRecs.length - 1] : latest;
+    const dayCapital = dayLatest ? dayLatest.netCapital : 0;
+    const diffVsOwner = dayCapital - ownerCap.amount;
+
+    document.getElementById('compOwnerVsDayBadge').textContent = `${selectedBranch} | ${targetDate}`;
+    document.getElementById('compOwnerCapitalVal').textContent = formatTZS(ownerCap.amount);
+    document.getElementById('compOwnerCapitalNote').textContent = ownerCap.note || 'Mtaji wa mmiliki wa tawi';
+    document.getElementById('compDayCapitalVal').textContent = formatTZS(dayCapital);
+    document.getElementById('compDayCapitalShift').textContent = dayLatest
+      ? `Rekodi: ${dayLatest.date} (${dayLatest.shift})`
+      : 'Hakuna rekodi ya siku';
+
+    const diffEl = document.getElementById('compDiffCapitalVal');
+    const statusEl = document.getElementById('compDiffCapitalStatus');
+    const diffBox = document.getElementById('compDiffCapitalBox');
+    diffEl.textContent = formatSignedTZS(diffVsOwner);
+
+    if (diffVsOwner > 0) {
+      diffEl.style.color = 'var(--success)';
+      diffBox.className = 'kpi-box green';
+      statusEl.textContent = 'Ziada / Ongezeko juu ya mtaji wa mmiliki';
+    } else if (diffVsOwner < 0) {
+      diffEl.style.color = 'var(--danger)';
+      diffBox.className = 'kpi-box red';
+      statusEl.textContent = 'Upungufu chini ya mtaji wa mmiliki';
+    } else {
+      diffEl.style.color = 'var(--text)';
+      diffBox.className = 'kpi-box';
+      statusEl.textContent = 'Sawa kabisa na mtaji wa mmiliki';
+    }
+
+    if (isOwner) {
+      const branches = getBranches();
+      document.getElementById('allBranchesComparisonBody').innerHTML = branches.map(b => {
+        const bCap = getBranchOwnerCapital(b).amount;
+        const bRecs = allRecords.filter(r => r.branch === b);
+        const bDayRecs = bRecs.filter(r => r.date === targetDate);
+        const bRef = bDayRecs.length ? bDayRecs[bDayRecs.length - 1] : (bRecs.length ? bRecs[bRecs.length - 1] : null);
+        const bActual = bRef ? bRef.netCapital : 0;
+        const bDiff = bActual - bCap;
+
+        let statusBadge = '<span class="badge badge-flat">Sawa</span>';
+        if (bDiff > 0) statusBadge = '<span class="badge badge-up">Juu ya Mtaji (+)</span>';
+        else if (bDiff < 0) statusBadge = '<span class="badge badge-down">Chini ya Mtaji (-)</span>';
+
+        return `
+          <tr>
+            <td><strong>${b}</strong></td>
+            <td class="text-right">${formatTZS(bCap)}</td>
+            <td class="text-right"><strong>${formatTZS(bActual)}</strong></td>
+            <td class="text-right">${formatSignedTZS(bDiff)}</td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('compareDateBadge').textContent = `${selectedBranch} | ${targetDate}`;
+    const morning = branchRecords.find(r => r.date === targetDate && r.shift === 'Asubuhi');
+    const night = branchRecords.find(r => r.date === targetDate && r.shift === 'Usiku');
+
+    if (!morning && !night) {
+      document.getElementById('comparisonTableBody').innerHTML =
+        '<tr><td colspan="4">Hakuna rekodi ya Asubuhi wala Usiku kwa tarehe hii.</td></tr>';
+      return;
+    }
+
+    let rowsHTML = ACCOUNTS.map(acc => {
+      const mVal = morning ? (morning.accounts[acc.key] || 0) : null;
+      const nVal = night ? (night.accounts[acc.key] || 0) : null;
+      const badgeHtml = acc.tag ? `<span class="provider-tag ${acc.tagClass}">${acc.tag}</span>` : '';
+      let diffText = '-';
+      if (mVal !== null && nVal !== null) {
+        const d = nVal - mVal;
+        diffText = d > 0 ? `<span style="color:var(--success);font-weight:700;">+${formatTZS(d)}</span>`
+                 : d < 0 ? `<span style="color:var(--danger);font-weight:700;">${formatTZS(d)}</span>`
+                 : '0 TZS';
+      }
+      return `
+        <tr>
+          <td>${acc.label}${badgeHtml}</td>
+          <td class="text-right">${mVal !== null ? formatTZS(mVal) : '-'}</td>
+          <td class="text-right">${nVal !== null ? formatTZS(nVal) : '-'}</td>
+          <td class="text-right">${diffText}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const mNet = morning ? morning.netCapital : null;
+    const nNet = night ? night.netCapital : null;
+    let netDiffStr = '-';
+    if (mNet !== null && nNet !== null) {
+      const nd = nNet - mNet;
+      netDiffStr = nd > 0 ? `<span class="badge badge-up">FAIDA: +${formatTZS(nd)}</span>`
+                 : nd < 0 ? `<span class="badge badge-down">HASARA: ${formatTZS(nd)}</span>`
+                 : '<span class="badge badge-flat">0 TZS</span>';
+    }
+
+    rowsHTML += `
+      <tr style="background:#f0fdfa; font-weight:800;">
+        <td>MTAJI HALISI (Cash+Floats + Wateja - Tuliyokopa)</td>
+        <td class="text-right">${mNet !== null ? formatTZS(mNet) : '-'}</td>
+        <td class="text-right">${nNet !== null ? formatTZS(nNet) : '-'}</td>
+        <td class="text-right">${netDiffStr}</td>
+      </tr>
+    `;
+    document.getElementById('comparisonTableBody').innerHTML = rowsHTML;
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('Futa rekodi hii kabisa?')) return;
+    setRecords(getRecords().filter(r => r.id !== id));
+    renderOwnerDashboard();
+  }
+
+  function renderDebtsLedger() {
+    const branchFilter = document.getElementById('debtBranchFilter').value || 'ALL';
+    const records = getRecords();
+    const branches = branchFilter === 'ALL' ? getBranches() : [branchFilter];
+
+    let allRows = [];
+    let grandUnpaid = 0;
+
+    branches.forEach(b => {
+      const bRecs = records.filter(r => r.branch === b);
+      if (!bRecs.length) return;
+      const latest = bRecs[bRecs.length - 1];
+      (latest.customerDebts || []).forEach((d, idx) => {
+        if (!d.paid) grandUnpaid += d.amount;
+        allRows.push({ branch: b, recordId: latest.id, debtIndex: idx, debt: d, fallbackDate: latest.date });
+      });
+    });
+
+    document.getElementById('totalActiveDebtBadge').textContent = `Jumla Wanaodaiwa: ${formatTZS(grandUnpaid)}`;
+    const tbody = document.getElementById('activeDebtsTableBody');
+    if (!allRows.length) {
+      tbody.innerHTML = '<tr><td colspan="7">Hakuna wateja wanaodaiwa.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = allRows.map(item => {
+      const d = item.debt;
+      return `
+        <tr>
+          <td><strong>${item.branch}</strong></td>
+          <td>${d.name}</td>
+          <td>${d.phone || '-'}</td>
+          <td>${d.date || item.fallbackDate}</td>
+          <td class="text-right">${formatTZS(d.amount)}</td>
+          <td>${d.paid ? '<span class="badge badge-up">Amelipa</span>' : '<span class="badge badge-down">Anadaiwa</span>'}</td>
+          <td>
+            ${!d.paid ? `<button type="button" class="btn btn-success btn-sm" onclick="markDebtPaid('${item.recordId}', ${item.debtIndex})">Weka Amelipa</button>` : 'Imekamilika'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function markDebtPaid(recordId, debtIndex) {
+    const records = getRecords();
+    const rec = records.find(r => r.id === recordId);
+    if (!rec) return;
+    const debt = rec.customerDebts[debtIndex];
+    if (!debt || debt.paid) return;
+    if (!confirm(`Thibitisha ${debt.name} amelipa ${formatTZS(debt.amount)}?`)) return;
+
+    debt.paid = true;
+    rec.accounts.cash = (rec.accounts.cash || 0) + debt.amount;
+    rec.totalLiquid += debt.amount;
+    rec.totalCustomerDebt -= debt.amount;
+    rec.netCapital = rec.totalLiquid + rec.totalCustomerDebt - rec.borrowedDebt;
+
+    setRecords(records);
+    renderDebtsLedger();
+    alert('Deni limelipwa na Cash in hand imesasishwa!');
+  }
+
+  function exportBackupJSON() {
+    if (!currentSession || currentSession.role !== 'owner') return alert('Kwa Mmiliki pekee.');
+    const backupPayload = {
+      app: 'Mfumo wa Mtaji & Wakala',
+      version: '2.3',
+      exportedAt: new Date().toISOString(),
+      data: buildPayloadFromLocal()
+    };
+    const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Backup_Mtaji_Wakala_${todayISO()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    alert('Backup ya JSON imepakuliwa!');
+  }
+
+  function triggerImportBackupJSON() {
+    if (!currentSession || currentSession.role !== 'owner') return alert('Kwa Mmiliki pekee.');
+    const input = document.getElementById('importBackupFileInput');
+    input.value = '';
+    input.click();
+  }
+
+  function handleImportBackupFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const payload = parsed && parsed.data ? parsed.data : parsed;
+        if (!payload || !Array.isArray(payload.records) || !Array.isArray(payload.branches) || !Array.isArray(payload.staff)) {
+          return alert('Faili hili halina muundo sahihi wa backup.');
+        }
+        if (!confirm('Kubadilisha data ya sasa na data ya backup hii?')) return;
+
+        applyPayloadToLocal(payload);
+        pushStateToCloud();
+
+        if (payload.ownerAccount) {
+          currentSession = {
+            role: 'owner',
+            username: payload.ownerAccount.username,
+            fullName: payload.ownerAccount.fullName || 'Mmiliki',
+            branch: ''
+          };
+        }
+        populateBranchDropdowns();
+        buildRoleMenu();
+        renderOwnerDashboard();
+        alert('Backup imeingizwa na kusawazishwa!');
+      } catch (err) {
+        alert('Imeshindikana kusoma faili la JSON.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function copyWhatsAppReport() {
+    const selectedBranch = document.getElementById('ownerBranchFilter').value;
+    const branchRecords = getRecords().filter(r => r.branch === selectedBranch);
+    const ownerCap = getBranchOwnerCapital(selectedBranch);
+    if (!branchRecords.length) return alert('Hakuna ripoti.');
+
+    const latest = branchRecords[branchRecords.length - 1];
+    const morning = branchRecords.find(r => r.date === latest.date && r.shift === 'Asubuhi');
+    const night = branchRecords.find(r => r.date === latest.date && r.shift === 'Usiku');
+
+    let text = `*RIPOTI YA MTAJI - ${latest.branch}*\nTarehe: ${latest.date} (${latest.shift})\nMfanyakazi: ${latest.staffName}\n\n`;
+    ACCOUNTS.forEach(acc => { text += `• ${acc.label}: ${formatTZS(latest.accounts[acc.key])}\n`; });
+    text += `\n*Cash & Floats:* ${formatTZS(latest.totalLiquid)}\n*Madeni ya Wateja:* ${formatTZS(latest.totalCustomerDebt)}\n*Madeni Tuliyokopa:* ${formatTZS(latest.borrowedDebt)}\n*Mtaji wa Mmiliki:* ${formatTZS(ownerCap.amount)}\n*MTAJI HALISI WA SASA:* ${formatTZS(latest.netCapital)}\n*Tofauti na Mtaji wa Mmiliki:* ${formatSignedTZS(latest.netCapital - ownerCap.amount)}\n`;
+    if (morning && night) {
+      text += `*FAIDA/HASARA (USIKU - ASUBUHI):* ${formatSignedTZS(night.netCapital - morning.netCapital)}`;
+    }
+
+    navigator.clipboard.writeText(text).then(() => alert('Ripoti imenakiliwa kwa WhatsApp!'));
+  }
+
+  function exportCSV() {
+    const records = getRecords();
+    if (!records.length) return alert('Hakuna data.');
+    const headers = ['Tarehe', 'Tawi', 'Shift', 'Mfanyakazi', 'Username', ...ACCOUNTS.map(a => a.label), 'Cash+Floats', 'Madeni Wateja', 'Madeni Tuliyokopa', 'Mtaji Halisi', 'Hali'];
+    const lines = [headers.join(',')];
+    records.forEach(r => {
+      lines.push([r.date, `"${r.branch}"`, r.shift, `"${r.staffName}"`, `"${r.staffUsername || ''}"`, ...ACCOUNTS.map(a => r.accounts[a.key] || 0), r.totalLiquid, r.totalCustomerDebt, r.borrowedDebt, r.netCapital, r.status].join(','));
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Ripoti_Mtaji_${todayISO()}.csv`;
+    link.click();
+  }
+
+  window.onload = async function () {
+    document.getElementById('entryDate').value = todayISO();
+    document.getElementById('filterDate').value = todayISO();
+    document.getElementById('compDateFilter').value = todayISO();
+    populateBranchDropdowns();
+    initAccountInputs();
+    addCustomerDebtRow();
+    bindAllAmountStepInputs();
+    syncAuthGate();
+
+    await refreshFromCloud(false);
+
+    setInterval(() => {
+      if (isSupabaseConfigured()) refreshFromCloud(false);
+    }, 25000);
+  };
+</script>
+
+</body>
+</html>
